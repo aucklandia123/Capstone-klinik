@@ -11,6 +11,25 @@ if (!empty($_SERVER['PATH_INFO'])) {
     }
 }
 
+// Pastikan kolom antrean tersedia di tabel kunjungan & pasien agar query tidak error
+$ensureColsKunjungan = [
+    "nomor_antrean VARCHAR(20) NULL",
+    "poli_tujuan VARCHAR(100) NULL DEFAULT 'Poli Gigi & Mulut'",
+    "loket_meja VARCHAR(100) NULL DEFAULT 'Ruang Poli Gigi & Mulut - Meja 1'",
+    "waktu_panggil DATETIME NULL"
+];
+foreach ($ensureColsKunjungan as $colDef) {
+    $colName = explode(' ', $colDef)[0];
+    $chk = @mysqli_query($koneksi, "SHOW COLUMNS FROM kunjungan LIKE '$colName'");
+    if ($chk && mysqli_num_rows($chk) == 0) {
+        @mysqli_query($koneksi, "ALTER TABLE kunjungan ADD COLUMN $colDef");
+    }
+}
+$chkBpjs = @mysqli_query($koneksi, "SHOW COLUMNS FROM pasien LIKE 'status_bpjs'");
+if ($chkBpjs && mysqli_num_rows($chkBpjs) == 0) {
+    @mysqli_query($koneksi, "ALTER TABLE pasien ADD COLUMN status_bpjs VARCHAR(50) NULL DEFAULT 'Umum'");
+}
+
 // Filter Periode
 $filter = isset($_GET['filter']) ? $_GET['filter'] : 'hari_ini';
 $tgl_mulai = isset($_GET['tgl_mulai']) ? $_GET['tgl_mulai'] : '';
@@ -91,7 +110,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'excel') {
         </tr>
         <?php 
         $no = 1;
-        while ($rx = mysqli_fetch_assoc($q_riwayat)) {
+        while ($q_riwayat && $rx = mysqli_fetch_assoc($q_riwayat)) {
             echo "<tr>";
             echo "<td>" . $no++ . "</td>";
             echo "<td>" . date('Y-m-d', strtotime($rx['tanggal_kunjungan'])) . "</td>";
@@ -579,7 +598,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'excel') {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (mysqli_num_rows($q_per_poli) == 0): ?>
+                    <?php if (!$q_per_poli || mysqli_num_rows($q_per_poli) == 0): ?>
                         <tr><td colspan="5" style="text-align:center; color:var(--text-light); padding:20px;">Belum ada data pada periode ini.</td></tr>
                     <?php else: ?>
                         <?php while ($rpoli = mysqli_fetch_assoc($q_per_poli)): 
@@ -630,7 +649,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'excel') {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (mysqli_num_rows($q_riwayat) == 0): ?>
+                        <?php if (!$q_riwayat || mysqli_num_rows($q_riwayat) == 0): ?>
                             <tr>
                                 <td colspan="7" style="text-align:center; color:var(--text-light); padding:30px;">
                                     Tidak ada data antrean untuk periode yang dipilih.

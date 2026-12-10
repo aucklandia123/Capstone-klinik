@@ -292,7 +292,7 @@ $master_pasien = mysqli_query($koneksi, $query_master);
                     <a href="index.php" style="font-size: 11px; font-weight: 700; color: #0284c7; text-decoration: none; background: #e0f2fe; padding: 4px 10px; border-radius: 6px;">🔄 Segarkan</a>
                 </div>
 
-                <?php if(mysqli_num_rows($daftar_antrean) == 0): ?>
+                <?php if(!$daftar_antrean || mysqli_num_rows($daftar_antrean) == 0): ?>
                     <div style="text-align: center; color: #94a3b8; padding: 50px 20px;">
                         <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
                         <strong>Belum ada antrean berjalan hari ini.</strong>
