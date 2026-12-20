@@ -302,7 +302,7 @@ $master_pasien = mysqli_query($koneksi, $query_master);
                 </div>
 
                 <div id="loketQueueWrap">
-                <?php if(mysqli_num_rows($daftar_antrean) == 0): ?>
+                <?php if(!$daftar_antrean || mysqli_num_rows($daftar_antrean) == 0): ?>
                     <div style="text-align: center; color: #94a3b8; padding: 50px 20px;">
                         <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
                         <strong>Belum ada antrean berjalan hari ini.</strong>
